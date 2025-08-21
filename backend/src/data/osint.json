@@ -1,0 +1,70 @@
+{
+  "id": "root",
+  "title": "OSINT Explorer",
+  "notes": [
+    "(T) Tool runs locally",
+    "(D) Google dork query",
+    "(R) Registration required",
+    "(M) Manual URL edit needed"
+  ],
+  "children": [
+    {
+      "id": "username",
+      "title": "Usernames",
+      "children": [
+        {
+          "id": "namechk",
+          "title": "Namechk",
+          "url": "https://namechk.com",
+          "tags": [
+            "R"
+          ]
+        },
+        {
+          "id": "whatsmyname",
+          "title": "WhatsMyName",
+          "url": "https://whatsmyname.app",
+          "tags": []
+        }
+      ]
+    },
+    {
+      "id": "email",
+      "title": "Email",
+      "children": [
+        {
+          "id": "haveibeenpwned",
+          "title": "Have I Been Pwned",
+          "url": "https://haveibeenpwned.com",
+          "tags": []
+        },
+        {
+          "id": "hunterio",
+          "title": "Hunter.io",
+          "url": "https://hunter.io",
+          "tags": [
+            "R"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "social",
+      "title": "Social Networks",
+      "children": [
+        {
+          "id": "twitter",
+          "title": "X / Twitter Search",
+          "url": "https://x.com/search",
+          "tags": []
+        },
+        {
+          "id": "reddit",
+          "title": "Reddit Search",
+          "url": "https://www.reddit.com/search/",
+          "tags": []
+        }
+      ]
+    }
+  ]
+}

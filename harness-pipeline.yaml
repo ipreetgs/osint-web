@@ -1,0 +1,80 @@
+pipeline:
+  name: osint-pipeline
+  identifier: osintPipeline
+  stages:
+    - stage:
+        name: Build
+        identifier: Build
+        type: CI
+        spec:
+          execution:
+            steps:
+              - step:
+                  type: BuildAndPushDockerRegistry
+                  name: Build_Backend
+                  identifier: Build_Backend
+                  spec:
+                    connectorRef: dockerHub
+                    repo: your-org/osint-backend
+                    tags:
+                      - <+pipeline.sequenceId>
+                    context: backend
+              - step:
+                  type: BuildAndPushDockerRegistry
+                  name: Build_Frontend
+                  identifier: Build_Frontend
+                  spec:
+                    connectorRef: dockerHub
+                    repo: your-org/osint-frontend
+                    tags:
+                      - <+pipeline.sequenceId>
+                    context: frontend
+
+    - stage:
+        name: Deploy_Dev
+        identifier: Deploy_Dev
+        type: CD
+        spec:
+          deploymentType: Kubernetes
+          environment:
+            name: dev
+            identifier: dev
+          service:
+            serviceRef: osintService
+          execution:
+            steps:
+              - step:
+                  type: K8sApply
+                  name: Apply_Dev
+                  identifier: Apply_Dev
+                  spec:
+                    filePaths:
+                      - k8s/backend.yaml
+                      - k8s/frontend.yaml
+
+    - stage:
+        name: Deploy_Prod
+        identifier: Deploy_Prod
+        type: CD
+        spec:
+          deploymentType: Kubernetes
+          environment:
+            name: prod
+            identifier: prod
+          service:
+            serviceRef: osintService
+          execution:
+            steps:
+              - step:
+                  type: Verify
+                  name: Approval
+                  identifier: Approval
+                  spec: {}
+              - step:
+                  type: K8sApply
+                  name: Apply_Prod
+                  identifier: Apply_Prod
+                  spec:
+                    filePaths:
+                      - k8s/backend.yaml
+                      - k8s/frontend.yaml

@@ -1,0 +1,43 @@
+# Harness CI example: build & push images
+pipeline:
+  name: osint-ci
+  identifier: osint_ci
+  projectIdentifier: YOUR_PROJECT
+  orgIdentifier: YOUR_ORG
+  properties:
+    ci:
+      codebase:
+        connectorRef: YOUR_GIT_CONNECTOR
+        repoName: YOUR_REPO
+        build: <+input>
+  stages:
+    - stage:
+        name: Build
+        identifier: Build
+        type: CI
+        spec:
+          platform: { os: Linux, arch: Amd64 }
+          runtime:
+            type: Cloud
+          execution:
+            steps:
+              - step:
+                  type: BuildAndPushDockerRegistry
+                  name: Build Backend
+                  identifier: Build_Backend
+                  spec:
+                    connectorRef: YOUR_REGISTRY_CONNECTOR
+                    repo: YOUR_REGISTRY/osint-backend
+                    tags:
+                      - <+pipeline.sequenceId>
+                    context: backend
+              - step:
+                  type: BuildAndPushDockerRegistry
+                  name: Build Frontend
+                  identifier: Build_Frontend
+                  spec:
+                    connectorRef: YOUR_REGISTRY_CONNECTOR
+                    repo: YOUR_REGISTRY/osint-frontend
+                    tags:
+                      - <+pipeline.sequenceId>
+                    context: frontend

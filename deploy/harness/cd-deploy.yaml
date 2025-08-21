@@ -1,0 +1,75 @@
+# Harness CD example: deploy K8s manifests with approval for prod
+pipeline:
+  name: osint-cd
+  identifier: osint_cd
+  projectIdentifier: YOUR_PROJECT
+  orgIdentifier: YOUR_ORG
+  variables:
+    - name: ENV
+      type: String
+      value: dev
+    - name: IMAGE_TAG
+      type: String
+      value: <+input>
+    - name: HOST
+      type: String
+      value: dev.osint.example.com
+  stages:
+    - stage:
+        name: Deploy
+        identifier: Deploy
+        type: Deployment
+        spec:
+          deploymentType: Kubernetes
+          service:
+            serviceRef: osint
+          environment:
+            environmentRef: <+pipeline.variables.ENV>
+            deployToAll: false
+            infrastructureDefinitions:
+              - identifier: YOUR_K8S_INFRA
+          execution:
+            steps:
+              - step:
+                  type: K8sApply
+                  name: Apply Manifests
+                  identifier: Apply
+                  spec:
+                    filePaths:
+                      - deploy/k8s/<+pipeline.variables.ENV>/namespace.yaml
+                      - deploy/k8s/<+pipeline.variables.ENV>/backend.yaml
+                      - deploy/k8s/<+pipeline.variables.ENV>/frontend.yaml
+                      - deploy/k8s/<+pipeline.variables.ENV>/ingress.yaml
+                    skipDryRun: false
+              - step:
+                  type: K8sRollingDeploy
+                  name: Rollout Backend
+                  identifier: RolloutBackend
+                  spec:
+                    skipDryRun: false
+              - step:
+                  type: K8sRollingDeploy
+                  name: Rollout Frontend
+                  identifier: RolloutFrontend
+                  spec:
+                    skipDryRun: false
+    - stage:
+        name: Approval for prod
+        identifier: Approval
+        type: Approval
+        when:
+          condition: "<+pipeline.variables.ENV> == "prod""
+        spec:
+          execution:
+            steps:
+              - step:
+                  type: HarnessApproval
+                  name: Manual Approval
+                  identifier: Approve
+                  spec:
+                    approvers:
+                      minimumCount: 1
+                      userGroups:
+                        - YOUR_APPROVER_GROUP
+                    approvalMessage: "Approve production release?"
+                    timeout: 24h

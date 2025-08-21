@@ -1,0 +1,12 @@
+version: "3.9"
+services:
+  backend:
+    image: ${REGISTRY:-local}/osint-backend:${TAG:-latest}
+    ports: ["4000:4000"]
+    environment:
+      - NODE_ENV=production
+  frontend:
+    image: ${REGISTRY:-local}/osint-frontend:${TAG:-latest}
+    ports: ["8080:80"]
+    depends_on: [backend]
+    # In production you should place a reverse proxy (nginx/caddy/ingress) in front.
